@@ -39,6 +39,8 @@ YOUTUBE_API_KEY=YOUR_API_KEY
 python main.py
 ```
 
+If any required packages are missing, the app shows their names and the command to install them. Run that command, then start the app again.
+
 ### 4. Search
 
 1. Enter a search keyword (or `q` to quit).

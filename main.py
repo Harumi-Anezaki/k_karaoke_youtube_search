@@ -1,11 +1,44 @@
+import importlib.util
+import math
+import os
+import re
+import subprocess
+import sys
+
+# 起動に必要なパッケージ（import 名: pip でのパッケージ名）。requirements.txt と内容をそろえる
+# tabulate は import しないが、to_markdown() が内部で使うため含める
+REQUIRED_PACKAGES = {
+    'googleapiclient': 'google-api-python-client',
+    'pandas': 'pandas',
+    'dotenv': 'python-dotenv',
+    'tabulate': 'tabulate',
+}
+
+def find_missing_packages():
+    """
+    必要なパッケージのうち、実行中の Python に入っていないものを、pip でのパッケージ名で返す
+    """
+    return [package for module, package in REQUIRED_PACKAGES.items() if importlib.util.find_spec(module) is None]
+
+# サードパーティの import より先に確認する。import で失敗すると、ダブルクリックで開いた
+# ウィンドウが、エラーを読む間もなく閉じてしまうため
+if __name__ == "__main__":
+    missing_packages = find_missing_packages()
+    if missing_packages:
+        # Python が複数あるPCでも正しい方に入るように、実行中の Python を指定したコマンドを示す
+        requirements_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requirements.txt')
+        install_command = subprocess.list2cmdline([sys.executable, '-m', 'pip', 'install', '-r', requirements_path])
+        print("エラー: 必要なパッケージが入っていないため、起動できません。")
+        print(f"不足しているパッケージ: {', '.join(missing_packages)}")
+        print("コマンドプロンプト（またはターミナル）で次のコマンドを実行してから、起動し直してください。")
+        print(f"\n{install_command}\n")
+        input("終了するにはEnterキーを押してください...")
+        sys.exit(1)
+
 import pandas as pd  # 【修正】これが抜けていました
 from dotenv import load_dotenv
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
-import math
-import os
-import re
-import sys # 終了時にウィンドウを維持するために追加
 
 # ==========================================
 # 設定: YouTube Data APIキーは、環境変数 YOUTUBE_API_KEY か、このファイルと同じフォルダの .env から読み込む
